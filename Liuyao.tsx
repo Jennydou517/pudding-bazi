@@ -54,7 +54,7 @@ export function Liuyao() {
             placeholder={subjects[topic][1]}
             onChange={(e) => Q(e.target.value)}
           />
-          <small>可留空默问 · 仅本页保留　{question.length}/180</small>
+          <small>可留空默问 · 默认仅本页保留　{question.length}/180</small>
         </div>
       ) : (
         <p className="asked">
@@ -88,7 +88,9 @@ export function Liuyao() {
               ["老阴 × 动", "少阳", "少阴", "老阳 ○ 动"][lines[count - 1] - 6]
             : "从下往上，每次摇出一爻。"}
       </p>
-      {complete && <ReadingGua at={at} lines={lines} topic={topic} />}
+      {complete && (
+        <ReadingGua question={question} at={at} lines={lines} topic={topic} />
+      )}
       <button
         className="shake"
         onClick={() => {

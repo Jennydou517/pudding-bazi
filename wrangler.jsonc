@@ -1,0 +1,9 @@
+{
+  "name":"pudding-bazi",
+  "main":"worker.mjs",
+  "compatibility_date":"2025-10-01",
+  "assets":{"directory":"./dist","run_worker_first":["/api/*"]},
+  "durable_objects":{"bindings":[{"name":"LIMIT","class_name":"Daily"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Daily"]}],
+  "observability":{"enabled":false}
+}

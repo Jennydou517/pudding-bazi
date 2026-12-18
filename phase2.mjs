@@ -45,7 +45,7 @@ await click("保存档案");
 await shot("bars", ".bars");
 await p.locator(".t1").click();
 await p.locator("dialog button").click();
-await click("同意并生成解读");
+await click("本机生成解读");
 await p.getByText(/暂时无法生成/).waitFor();
 await p.evaluate(() =>
   localStorage.setItem(

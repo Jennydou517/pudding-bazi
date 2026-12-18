@@ -1,3 +1,4 @@
+import { Owner, PrivateAI } from "./PrivateAI";
 import { historyList, historySchema } from "./deck";
 import { useState } from "react";
 import { z } from "zod";
@@ -98,6 +99,7 @@ export function Backup({ p, hide }: { p: Profile | null; hide: number[] }) {
   }
   return (
     <>
+      <Owner />
       <section>
         <b>本地数据</b>
         <p>
@@ -184,16 +186,29 @@ export function Reading({ date, p }: Props) {
   return (
     <section>
       <b>布丁的 AI 解读</b>
+      {p && (
+        <PrivateAI
+          context={[
+            "日运",
+            date,
+            "四柱",
+            ...chart(p).cols,
+            ...forecast(date, p)
+              .scores.slice(0, 6)
+              .map((v, i) => labels[i] + v),
+          ].join(" ")}
+        />
+      )}
       <p>
         <small>
           {p
-            ? "优先使用浏览器内置中文模型。仅在电脑本机运行时可回退到自配模型服务。生成或复制的内容包含所选日期、四柱和六项分数。不会发送手记或出生地点。仅供娱乐。"
+            ? "下方本机生成优先使用浏览器内置中文模型。仅在电脑本机运行时可回退到自配模型服务。生成或复制的内容包含所选日期、四柱和六项分数。不会发送手记或出生地点。仅供娱乐。"
             : "请先建立档案。"}
         </small>
       </p>
       {p && (
         <button disabled={busy} onClick={() => run()}>
-          {busy ? "正在解读…" : "同意并生成解读"}
+          {busy ? "正在解读…" : "本机生成解读"}
         </button>
       )}
       {p && <button onClick={() => run(true)}>复制解读问题</button>}

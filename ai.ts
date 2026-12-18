@@ -39,38 +39,31 @@ function setup(server: PreviewServer | ViteDevServer) {
           scores: z.array(z.number().int().min(0).max(100)).length(6),
         })
         .parse(JSON.parse(data));
-      const key = process.env.PUDDING_API_KEY;
-      const result = await fetch(
-        key
-          ? "https://api.openai.com/v1/chat/completions"
-          : "http://127.0.0.1:11434/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(key ? { Authorization: "Bearer " + key } : {}),
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              {
-                role: "system",
-                content:
-                  "你是傲娇可爱的猫布丁，根据四柱与娱乐评分给两条温柔的日常建议，中文150字以内。不要编造数据、断言未来、建议投资或医疗决策。",
-              },
-              {
-                role: "user",
-                content:
-                  date +
-                  " " +
-                  pillars.join(" ") +
-                  scores.map((n, i) => labels[i] + n).join(" "),
-              },
-            ],
-          }),
-          signal: AbortSignal.timeout(55000),
+      const result = await fetch("http://127.0.0.1:11434/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: "system",
+              content:
+                "你是傲娇可爱的猫布丁，根据四柱与娱乐评分给两条温柔的日常建议，中文150字以内。不要编造数据、断言未来、建议投资或医疗决策。",
+            },
+            {
+              role: "user",
+              content:
+                date +
+                " " +
+                pillars.join(" ") +
+                scores.map((n, i) => labels[i] + n).join(" "),
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(55000),
+      });
       if (!result.ok) return fail(502);
       const output = await result.json();
       res.end(JSON.stringify({ text: output.choices[0].message.content }));

@@ -1,3 +1,4 @@
+import { PrivateAI } from "./PrivateAI";
 import { Solar } from "lunar-typescript";
 import { DateTime } from "luxon";
 import { layout, meaning, resolve } from "./gua";
@@ -49,10 +50,12 @@ export function ReadingGua({
   lines,
   at,
   topic,
+  question,
 }: {
   lines: number[];
   at: number;
   topic: number;
+  question: string;
 }) {
   const t = DateTime.fromMillis(at, { zone: "Asia/Shanghai" });
   const l = Solar.fromYmdHms(
@@ -112,6 +115,26 @@ export function ReadingGua({
           按节气换月，零点换日。旺衰按月支五行简评，合指六合。仅列参考用神，未分析伏神。
         </small>
       </details>
+      <PrivateAI
+        context={[
+          "六爻 · " + title,
+          "问题：" + question,
+          "本卦 " + a + " 变卦 " + b + " 互卦 " + mutual + " " + palace + "宫",
+          "月建 " + month + " 日辰 " + day + " 旬空 " + empty,
+          "参考 " + target,
+          ...rows.map((r, i) =>
+            [
+              "初二三四五上"[i] + "爻",
+              lines[i],
+              r.kin,
+              r.stem,
+              r.mark,
+              r.spirit,
+              r.state,
+            ].join(" "),
+          ),
+        ].join("\n")}
+      />
     </article>
   );
 }

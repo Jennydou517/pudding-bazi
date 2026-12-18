@@ -364,3 +364,34 @@
 .explain b {
   color: #926420;
 }
+.privateAI {
+  margin: 16px 0;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.privateAI p {
+  white-space: pre-wrap;
+}
+.privateAI input,
+.privateAI textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #dfcfb6;
+  background: #fffdf9;
+  font-size: 16px;
+  margin: 10px 0;
+}
+.privateAI button {
+  width: 100%;
+  border-radius: 12px;
+  background: #203656;
+  color: #ffefcf;
+  padding: 11px;
+  margin-top: 10px;
+}
+.privateAI button:disabled {
+  opacity: 0.6;
+}
