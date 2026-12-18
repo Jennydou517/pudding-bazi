@@ -1,0 +1,366 @@
+.ritual {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0;
+}
+.ritual button {
+  flex: 1;
+  min-height: 60px;
+  background: linear-gradient(120deg, #f5e9d1, #fffdf7);
+  border: 1px solid #e5cfaa;
+  border-radius: 16px;
+  color: #735324;
+  font: 600 15px serif;
+}
+.ritual button + button {
+  background: linear-gradient(120deg, #213658, #344c6c);
+  border-color: #374d70;
+  color: #ffe3ac;
+}
+.paper {
+  text-align: center;
+  background: linear-gradient(#fdf7e8, #fffdf8);
+  outline: 1px solid #e0cda6;
+  outline-offset: -7px;
+  padding: 22px;
+}
+.paper h2,
+.tarotHeading {
+  color: #966830;
+  letter-spacing: 3px;
+}
+.lucky > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.lucky button {
+  flex-direction: column;
+  padding: 10px 0;
+  gap: 3px;
+  font-size: 13px;
+  border-radius: 13px;
+}
+.lucky button svg {
+  color: #a87f4d;
+  margin-bottom: 4px;
+}
+.lucky button:nth-child(3n + 2) svg {
+  color: #5a8084;
+}
+.lucky button:nth-child(3n) svg {
+  color: #b96e5f;
+}
+.lucky button[aria-pressed="true"] {
+  background: #f7efde;
+}
+.lucky p,
+.hours p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.timebars {
+  display: flex;
+  height: 115px;
+  margin-bottom: 16px;
+}
+.timebars button {
+  flex: 1;
+  justify-content: flex-end;
+  flex-direction: column;
+  font: 14px serif;
+}
+.timebars i {
+  width: 55%;
+  background: #bdccda;
+  border-radius: 9px;
+}
+.timebars button[aria-pressed="true"] i {
+  background: #bb8a44;
+}
+.timebars button[aria-pressed="true"] {
+  color: #996326;
+  font-weight: bold;
+}
+.ahead button {
+  width: 100%;
+  text-align: left;
+  padding: 13px 0;
+  gap: 14px;
+  font-size: 14px;
+  border-bottom: 1px solid #eee6d9;
+}
+.ahead button:last-child {
+  border: 0;
+}
+.ahead button span:first-child {
+  color: #95682c;
+  text-align: center;
+}
+.ahead button span + span {
+  flex: 1;
+}
+.ahead small {
+  display: block;
+}
+.tarotHeading {
+  text-align: center;
+  margin: 28px auto 20px;
+  font: 600 17px serif;
+}
+.fan {
+  height: 175px;
+  position: relative;
+  max-width: 300px;
+  margin: auto;
+}
+.back {
+  background: radial-gradient(ellipse, #384e71, #162846);
+  box-shadow: 0 3px 8px #18233826;
+  border: 1px solid #e3c791;
+  outline: 1px solid #d2af72;
+  outline-offset: -5px;
+  border-radius: 9px;
+  color: #f4d18a;
+}
+.fan .back {
+  width: 86px;
+  height: 140px;
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 43px);
+  transform-origin: 50% 205%;
+  display: grid;
+  place-items: center;
+}
+.fan .back:after,
+.fan .back:before {
+  content: "✧";
+  position: absolute;
+  top: 11px;
+}
+.fan .back:after {
+  top: auto;
+  bottom: 11px;
+}
+.stack {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  max-height: 38dvh;
+  overflow: auto;
+  padding: 9px 3px;
+  overscroll-behavior: contain;
+}
+.stack button {
+  min-height: 55px;
+  aspect-ratio: 2/3;
+  width: 100%;
+  font: 20px Georgia;
+  box-shadow: none;
+}
+.stack [aria-pressed="true"] {
+  color: #203451;
+  background: #efd7a7;
+  outline-color: #94682f;
+}
+.primary:disabled {
+  opacity: 0.5;
+}
+.dealt {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  margin: 12px 0 20px;
+}
+.dealt > div {
+  flex: 1;
+  text-align: center;
+  max-width: 146px;
+  min-width: 0;
+  font-size: 13px;
+}
+.dealt small,
+.face {
+  display: block;
+}
+.face {
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px #25375524;
+  margin: 8px 0;
+}
+.result,
+.savedDraw {
+  overflow-wrap: anywhere;
+}
+.result article {
+  padding: 11px 0;
+  border-top: 1px solid #eadfcd;
+}
+.result article b {
+  color: #886234;
+}
+.result article p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.savedDraw summary {
+  cursor: pointer;
+  padding: 15px 0;
+  border-bottom: 1px solid #e4d7c3;
+}
+.savedDraw > .result {
+  padding: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dealt > div {
+    animation: uncover 0.48s ease-out backwards;
+  }
+  .dealt > div:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .dealt > div:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  @keyframes uncover {
+    from {
+      transform: perspective(550px) rotateY(92deg);
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+      transform: perspective(550px) rotateY(0);
+    }
+  }
+}
+@media (max-width: 370px) {
+  .fan {
+    transform: scale(0.84);
+    margin-block: -10px;
+  }
+  .lucky button,
+  .dealt > div {
+    font-size: 12px;
+  }
+  .ritual button {
+    font-size: 13px;
+  }
+}
+.gua {
+  text-align: center;
+  padding: 24px 14px;
+}
+.gua .pair,
+.coins,
+.yaoline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.gua .pair > div {
+  flex: 1;
+}
+.gua h2 {
+  display: block;
+  text-align: center;
+  font-size: 19px;
+  margin: 8px auto 16px;
+}
+.coins {
+  margin: 26px auto;
+}
+.coins b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font: 24px serif;
+  background: linear-gradient(135deg, #f5dfac, #b88741);
+  border: 4px double #946837;
+  color: #704719;
+  box-shadow: 0 5px 10px #97661e26;
+  animation: toss 0.45s;
+}
+@keyframes toss {
+  from {
+    transform: translateY(-12px) rotateX(360deg);
+  }
+}
+.gua .yaoline {
+  height: 29px;
+  gap: 5px;
+}
+.yaoline small {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.yaoline i {
+  width: 55%;
+  max-width: 128px;
+  height: 9px;
+  background: #223756;
+}
+.yaoline .empty {
+  background: #eee6d6;
+}
+.yaoline .yin {
+  background: linear-gradient(
+    to right,
+    #223756 44%,
+    transparent 44% 56%,
+    #223756 56%
+  );
+}
+.yaoline span {
+  color: #a66d25;
+  width: 14px;
+}
+.gua .shake {
+  width: 100%;
+  background: #213452;
+  color: #ffedc8;
+  padding: 14px;
+  border-radius: 14px;
+}
+.gua details {
+  text-align: left;
+  margin: 18px 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.ask,
+.asked,
+.explain {
+  text-align: left;
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f8f3e9;
+  overflow-wrap: anywhere;
+}
+.ask select,
+.ask textarea {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  color: #223756;
+  background: #fffdf9;
+  margin-bottom: 6px;
+  border: 1px solid #e4d6bc;
+  padding: 9px;
+  border-radius: 10px;
+}
+.explain {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.explain details {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.explain b {
+  color: #926420;
+}
