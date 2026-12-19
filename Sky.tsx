@@ -2,28 +2,25 @@ import { useState, useLayoutEffect } from "react";
 import { Sun, MoonStar, SunMoon } from "lucide-react";
 import "./sky.css";
 type Mode = "auto" | "day" | "night";
-function current(mode: Mode) {
-  const hour = new Date().getHours();
-  return mode === "night" || (mode === "auto" && (hour >= 19 || hour < 6));
-}
 export function useSky() {
   const [mode, set] = useState<Mode>(() => {
     const stored = localStorage.getItem("pudding-sky");
     return stored === "day" || stored === "night" ? stored : "auto";
   });
   useLayoutEffect(() => {
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const dark = current(mode);
+      const dark = mode === "night" || (mode === "auto" && system.matches);
       document.documentElement.dataset.sky = dark ? "night" : "day";
       document
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute("content", dark ? "#101a30" : "#fcf8ef");
     };
     apply();
-    const timer = setInterval(apply, 30000);
+    system.addEventListener("change", apply);
     document.addEventListener("visibilitychange", apply);
     return () => {
-      clearInterval(timer);
+      system.removeEventListener("change", apply);
       document.removeEventListener("visibilitychange", apply);
     };
   }, [mode]);
@@ -47,12 +44,12 @@ export function useSky() {
               }}
             >
               <Icon size={16} />
-              {["自动", "白天", "夜晚"][i]}
+              {["随系统", "白天", "夜晚"][i]}
             </button>
           );
         })}
       </div>
-      <small>自动模式按设备时间切换，19:00 至次日 06:00 为夜晚。</small>
+      <small>选择「随系统」后，布丁会跟着设备的浅色和深色模式切换。</small>
     </section>
   );
 }
