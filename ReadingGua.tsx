@@ -1,3 +1,4 @@
+import { answer } from "./question";
 import { PrivateAI } from "./PrivateAI";
 import { Solar } from "lunar-typescript";
 import { DateTime } from "luxon";
@@ -45,6 +46,12 @@ export const subjects = [
     "从最后一次确认物品在手的地点倒推，逐个检查换过的包和外套。",
     "妻财",
   ],
+  [
+    "出行旅行",
+    "周末坐高铁出行顺利吗？",
+    "出发前核对路线、交通动态和目的地安排。",
+    "世爻",
+  ],
 ];
 export function ReadingGua({
   lines,
@@ -73,6 +80,7 @@ export function ReadingGua({
   const a = resolve(lines).name,
     b = resolve(lines, true).name;
   const [title, , tip, target] = subjects[topic];
+  const response = answer(question, topic, lines);
   const focus = rows.flatMap((r, i) =>
     r.kin === target || r.mark + "爻" === target
       ? ["初二三四五上"[i] + "爻" + r.stem + "（" + r.state + "）"]
@@ -81,6 +89,15 @@ export function ReadingGua({
   return (
     <article className="explain">
       <b>布丁解卦 · {title}</b>
+      {response && (
+        <>
+          <p>{response.headline}</p>
+          <p>{response.detail}</p>
+        </>
+      )}
+      {question.trim() && topic === 0 && (
+        <p>还没识别出你想问的具体事项。可以在下方调整分类，不用重新摇卦。</p>
+      )}
       <p>
         {a}的提示是「{meaning(a)}」。
         {a === b
@@ -91,7 +108,8 @@ export function ReadingGua({
             meaning(b) +
             "」上。"}
       </p>
-      <p>{tip}</p>
+      {!response && (!question.trim() || topic !== 0) && <p>{tip}</p>}
+      <small>本页按问题关键词和卦象作娱乐解读，不预测实际结果。</small>
       <details>
         <summary>
           专业排盘 · {palace}宫 · 互卦{mutual}

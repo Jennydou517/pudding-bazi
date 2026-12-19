@@ -254,3 +254,25 @@ test("京房八宫、世应与六亲", () => {
       );
   }
 });
+
+import { classify, answer } from "./question.ts";
+test("出行提问：同一卦区分顺利、准点、安全与改期",()=>{
+ const lines=[7,7,7,7,7,7];
+ for(const [q,pattern] of [
+ ["明天的出行顺不顺",/明天的出行.*偏顺/],
+ ["明天的高铁会晚点吗",/准点/],
+ ["今晚开车安全吗",/不能靠卦象/],
+ ["明天的行程要不要改期",/是否出发/]
+ ]){
+  assert.equal(classify(q,0),7);
+  assert.match(answer(q,7,lines).headline,pattern);
+ }
+ assert.match(answer("明天的出行顺不顺",7,[8,8,8,7,7,7]).headline,/余量/);
+ assert.match(answer("明天的高铁会晚点吗",7,lines).detail,/检票/);
+ assert.match(answer("明天的航班会晚点吗",7,lines).detail,/安检/);
+});
+test("问题自动分类、手选优先与默问",()=>{
+ for(const [q,i] of [["和朋友出行顺利吗",7],["他会联系我吗",1],["明天考试会过吗",2],["面试能过吗",3],["何时退款",4],["我和室友吵架",5],["钥匙丢了",6],["",0]])assert.equal(classify(q,0),i);
+ assert.equal(classify("明天出行",2),2);
+ assert.equal(answer(" ",7,[7,7,7,7,7,7]),null);
+});

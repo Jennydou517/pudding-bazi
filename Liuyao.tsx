@@ -1,3 +1,4 @@
+import { classify } from "./question";
 import { subjects, ReadingGua } from "./ReadingGua";
 import { useState } from "react";
 import { resolve } from "./gua";
@@ -9,6 +10,7 @@ export function Liuyao() {
   const [draws, set] = useState<number[][]>([]);
   const lines = draws.map((a) => a.reduce((s, x) => s + x, 0)),
     count = lines.length;
+  const category = classify(question, topic);
   const moves = lines.map((n) => n === 6 || n === 9);
   const complete = count === 6;
   function diagram(change: boolean) {
@@ -41,7 +43,7 @@ export function Liuyao() {
           >
             {subjects.map(([name], i) => (
               <option key={name} value={i}>
-                {name}
+                {i === 0 ? "自动识别" : name}
               </option>
             ))}
           </select>
@@ -54,11 +56,18 @@ export function Liuyao() {
             placeholder={subjects[topic][1]}
             onChange={(e) => Q(e.target.value)}
           />
-          <small>可留空默问 · 默认仅本页保留　{question.length}/180</small>
+          <small>
+            {topic === 0 && question.trim()
+              ? category
+                ? "识别为" + subjects[category][0]
+                : "未识别，可手动选分类"
+              : "可留空默问"}{" "}
+            · 仅本页保留　{question.length}/180
+          </small>
         </div>
       ) : (
         <p className="asked">
-          {subjects[topic][0]} · {question.trim() || "心中默问"}
+          {subjects[category][0]} · {question.trim() || "心中默问"}
         </p>
       )}
       {!complete && (
@@ -104,7 +113,29 @@ export function Liuyao() {
             : "从下往上，每次摇出一爻。"}
       </p>
       {complete && (
-        <ReadingGua question={question} at={at} lines={lines} topic={topic} />
+        <>
+          <ReadingGua
+            key={category}
+            question={question}
+            at={at}
+            lines={lines}
+            topic={category}
+          />
+          <label className="ask" style={{ display: "block" }}>
+            调整解读分类 · 保留原卦
+            <select
+              aria-label="调整解读分类"
+              value={topic}
+              onChange={(e) => T(+e.target.value)}
+            >
+              {subjects.map(([name], i) => (
+                <option key={name} value={i}>
+                  {i === 0 ? "自动识别" : name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
       )}
       <button
         className="shake"
