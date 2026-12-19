@@ -615,22 +615,6 @@ function App() {
           <small>资料仅保存在此设备的当前浏览器中。</small>
         </section>
       )}
-      {tab === 4 && (
-        <>
-          <section>
-            <button onClick={() => M(10)}>
-              <SlidersHorizontal /> 自定义显示项目
-            </button>
-          </section>
-          <section>
-            <b>安装到 iPhone</b>
-            <p>
-              用 Safari 打开 HTTPS 地址，轻点分享 → 添加到主屏幕 → 以网页 App
-              打开 → 添加。首次从图标联网打开并等待缓存完成。
-            </p>
-          </section>
-        </>
-      )}
       {tab === 4 && skySettings}
       {tab === 4 && <Backup p={p} hide={hide} />}
       <nav>

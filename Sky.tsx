@@ -1,5 +1,5 @@
 import { useState, useLayoutEffect } from "react";
-import { Sun, MoonStar, SunMoon } from "lucide-react";
+import { Sun, MoonStar } from "lucide-react";
 import "./sky.css";
 type Mode = "auto" | "day" | "night";
 export function useSky() {
@@ -28,28 +28,33 @@ export function useSky() {
     <section className="skySettings">
       <b>昼夜主题</b>
       <div>
-        {(["auto", "day", "night"] as const).map((m, i) => {
-          const Icon = [SunMoon, Sun, MoonStar][i];
+        {(["day", "night"] as const).map((m, i) => {
+          const Icon = [Sun, MoonStar][i];
           return (
             <button
               key={m}
               aria-pressed={mode === m}
               onClick={() => {
-                set(m);
+                const next = mode === m ? "auto" : m;
+                set(next);
                 try {
-                  localStorage.setItem("pudding-sky", m);
+                  localStorage.setItem("pudding-sky", next);
                 } catch {
                   alert("主题仅本次生效");
                 }
               }}
             >
               <Icon size={16} />
-              {["随系统", "白天", "夜晚"][i]}
+              {["白天", "黑夜"][i]}
             </button>
           );
         })}
       </div>
-      <small>选择「随系统」后，布丁会跟着设备的浅色和深色模式切换。</small>
+      <small aria-live="polite">
+        {mode === "auto"
+          ? "正在跟随系统外观"
+          : "再点一次已选主题，恢复跟随系统。"}
+      </small>
     </section>
   );
 }
