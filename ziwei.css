@@ -1,0 +1,349 @@
+.zw {
+  margin-inline: 0;
+  padding: 12px;
+  container-type: inline-size;
+}
+
+.zhead,
+.zdate,
+.ztabs,
+.zhua,
+.zlinks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.zhead strong {
+  font: bold 19px serif;
+}
+.zhead button,
+.zdate button {
+  font-size: 13px;
+  color: light-dark(#846037,#efca91);
+}
+.znotice {
+  background: light-dark(#f9eed8,#34415b);
+  color: light-dark(#835620,#efca91);
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+.zboard {
+  margin: 12px 0;
+  position: relative;
+  display: grid;
+  grid-template: repeat(4, 1fr) / repeat(4, minmax(0, 1fr));
+  aspect-ratio: 1.18;
+  border: 1px solid light-dark(#baa788,#3c4e68);
+  background: light-dark(#cabea8,#435578);
+  gap: 1px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.zboard .zcell {
+  position: relative;
+  background: light-dark(#fffefa,#1c2b46);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: clamp(3px, 1cqw, 8px);
+  line-height: 1.2;
+  justify-content: flex-start;
+  border-radius: 0;
+  font-size: clamp(11px, 2.4cqw, 16px);
+  transform: none;
+}
+.zboard .zpick {
+  background: light-dark(#e1ebf4,#263855);
+  box-shadow: inset 0 0 0 2px #385b81;
+}
+.zboard .zrel {
+  background: light-dark(#fff2da,#34415b);
+}
+.zstars {
+  display: flex;
+  gap: 0.3cqw;
+  text-align: center;
+  flex: 1;
+}
+.zs {
+  display: flex;
+  flex-direction: column;
+  width: 1em;
+  color: light-dark(#617282,#b3d4ff);
+  line-height: 1.04;
+  font-size: clamp(11px, 2.8cqw, 18px);
+  overflow-wrap: anywhere;
+}
+.zs.major {
+  color: light-dark(#aa333c,#ffaea3);
+  font-weight: bold;
+}
+.zs.soft {
+  color: light-dark(#126b81,#b3d4ff);
+}
+.zs.tough {
+  color: light-dark(#754997,#b3d4ff);
+}
+.zs small,
+.zages,
+.zflow {
+  font-size: clamp(10px, 2.1cqw, 13px);
+  color: light-dark(#74674e,#efca91);
+  font-weight: 400;
+}
+.zw em {
+  display: inline-grid;
+  place-items: center;
+  background: #278069;
+  color: white;
+  font: normal clamp(10px, 2.3cqw, 14px)/1.2 sans-serif;
+  border-radius: 3px;
+  min-width: 1.15em;
+}
+.zw [data-h="权"] {
+  background: #84559e;
+}
+.zw [data-h="科"] {
+  background: #326ab1;
+}
+.zw [data-h="忌"] {
+  background: #b74038;
+}
+.zages {
+  text-align: left;
+}
+.zages b {
+  float: right;
+  color: light-dark(#975224,#ffaea3);
+}
+.zfoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3px;
+}
+.zfoot b {
+  color: light-dark(#9d3e29,#ffaea3);
+}
+.zflow {
+  color: light-dark(#78519a,#b3d4ff);
+  text-align: left;
+}
+.zcenter {
+  grid-area: 2/2/4/4;
+  display: grid;
+  place-items: center;
+  background: light-dark(#fbf6ea,#1c2b46);
+  text-align: center;
+  font-size: clamp(11px, 2.5cqw, 16px);
+  line-height: 1.6;
+}
+.zcenter > div {
+  position: relative;
+  z-index: 2;
+  background: light-dark(#fbf6eae8,#1c2b46e8);
+  padding: 4px;
+  border-radius: 6px;
+}
+.zcenter span,
+.zcenter strong {
+  display: block;
+}
+.zcenter strong {
+  color: light-dark(#985333,#ffaea3);
+  margin: 4px 0;
+}
+.zcenter b {
+  font-size: 1.16em;
+}
+.zcenter em {
+  margin: 0 2px;
+}
+.zlines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #8d6b38;
+  stroke-width: 0.24;
+  stroke-dasharray: 1 0.8;
+  opacity: 0.72;
+  clip-path: inset(25%);
+}
+.ztabs,
+.zlinks {
+  background: light-dark(#f4eddf,#34415b);
+  padding: 3px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.ztabs button,
+.zlinks button,
+.zhua button {
+  flex: 1;
+  border-radius: 8px;
+  min-height: 38px;
+  font-size: 14px;
+}
+.ztabs [aria-pressed="true"] {
+  background: light-dark(#203451,#384f77);
+  color: #ffebbc;
+}
+.zdate input {
+  width: auto;
+  font-size: 14px;
+}
+.zdate button {
+  min-width: 40px;
+  font-size: 16px;
+}
+.zinfo {
+  border-top: 1px solid light-dark(#e7dbc7,#3c4e68);
+  padding-top: 14px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.zinfo > b {
+  font: bold 18px serif;
+  color: light-dark(#933a30,#ffaea3);
+}
+.zlinks button {
+  flex-direction: column;
+  gap: 0;
+  color: light-dark(#836846,#efca91);
+  font-size: 12px;
+}
+.zlinks b {
+  color: light-dark(#203451,#e6edff);
+  font-size: 15px;
+}
+.zinfo p {
+  display: flex;
+  gap: 14px;
+  margin: 6px 0;
+}
+.zinfo p b {
+  flex: none;
+  color: light-dark(#916738,#efca91);
+}
+.zhua {
+  border-block: 1px solid light-dark(#ecdec4,#3c4e68);
+  margin: 12px 0;
+  padding: 6px 0;
+}
+.zhua button {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 4px;
+}
+.zhua small {
+  grid-column: 1/-1;
+}
+@media (max-width: 520px) {
+  .zw {
+    padding: 8px;
+  }
+}
+@container (max-width:510px) {
+  .zboard {
+    aspect-ratio: 0.84;
+  }
+  .zstars .zs:nth-child(n + 6) {
+    display: none;
+  }
+  .zcenter {
+    line-height: 1.45;
+  }
+  .zfoot span {
+    font-size: 11px;
+  }
+}
+@container (max-width:330px) {
+  .zstars .zs:nth-child(n + 5) {
+    display: none;
+  }
+  .zboard {
+    aspect-ratio: 0.72;
+  }
+  .zhead strong {
+    font-size: 16px;
+  }
+  .zfoot {
+    letter-spacing: -0.5px;
+  }
+}
+.zmini,
+.zlife {
+  font-size: clamp(10px, 2.2cqw, 13px);
+  color: light-dark(#817560,#efca91);
+  text-align: left;
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+.zlife {
+  color: light-dark(#277477,#94d9c3);
+  margin-right: 4px;
+}
+.zages {
+  font-variant-numeric: tabular-nums;
+}
+.zboard {
+  min-height: 464px;
+  width: 100%;
+}
+@container (max-width:560px) {
+  .zboard {
+    aspect-ratio: 0.92;
+  }
+}
+@container (max-width:425px) {
+  .zboard {
+    aspect-ratio: 0.75;
+  }
+}
+@container (max-width:350px) {
+  .zboard {
+    aspect-ratio: 0.65;
+  }
+  .zlife {
+    display: none;
+  }
+  .zmini {
+    letter-spacing: -0.4px;
+  }
+}
+.zinfo .zread p {
+  display: block;
+  line-height: 1.85;
+  margin: 7px 0 12px;
+}
+.zread .zask {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: light-dark(#f7f1e5,#263855);
+  color: light-dark(#73512b,#efca91);
+}
+.zread details,
+.zraw {
+  border-top: 1px solid light-dark(#ede2cf,#3c4e68);
+}
+.zread summary,
+.zraw summary {
+  padding: 11px 0;
+  cursor: pointer;
+  font-weight: 600;
+  color: light-dark(#2c4968,#e6edff);
+}
+.zraw summary {
+  color: light-dark(#86643a,#efca91);
+}
+.zread details[open] summary {
+  padding-bottom: 2px;
+}
+.zread p em {
+  padding: 2px 4px;
+}

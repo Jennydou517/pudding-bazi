@@ -1,0 +1,257 @@
+.friend {
+  position: relative;
+  display: block;
+}
+.friend > span:first-child,
+.friend svg {
+  display: block;
+}
+.friend .pin {
+  position: absolute;
+  top: 24%;
+  left: 60%;
+  font-size: clamp(13px, 4vw, 19px);
+  color: #ffdf91;
+  filter: drop-shadow(0 1px 2px #342533);
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+.bubble span.meow {
+  white-space: normal;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  font-weight: 400;
+  min-width: 0;
+}
+.whispers,
+.manual,
+.turns {
+  border: 1px solid light-dark(#e9d9bb, #455777);
+  border-radius: 16px;
+  padding: 12px 15px;
+  margin: 10px 0 16px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.whispers {
+  max-width: 410px;
+  margin: 0 auto 18px;
+}
+.whispers div,
+.manual div,
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 9px 0;
+}
+.whispers button,
+.manual button,
+.words button,
+.turns button {
+  font-size: 13px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  color: var(--skyGold);
+  line-height: 1.6;
+}
+.whispers div button,
+.manual div button {
+  flex: 1;
+  padding-inline: 3px;
+}
+.whispers input {
+  width: 100%;
+  padding: 10px;
+  font-size: 15px;
+  border: 1px solid #b9946459;
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+}
+.whispers button:disabled {
+  opacity: 0.55;
+}
+.whispers small,
+.manual small,
+.turns small {
+  display: block;
+  opacity: 0.8;
+  line-height: 1.6;
+}
+.whispers [aria-pressed="true"],
+.manual [aria-pressed="true"],
+.words [aria-pressed="true"] {
+  background: light-dark(#f6ead6, #405278);
+}
+.manual summary,
+.whispers summary,
+.turns summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--skyGold);
+}
+.turns button {
+  display: block;
+  text-align: left;
+  color: inherit;
+  padding: 10px 0;
+  width: 100%;
+}
+.turns button b {
+  display: block;
+  color: var(--skyGold);
+}
+.zboard .opposite {
+  box-shadow: inset 0 0 0 1.5px #bf9052;
+}
+.words button {
+  border: 1px solid #bd96585c;
+  padding: 3px 9px;
+}
+.words p {
+  flex-basis: 100%;
+}
+.sticks {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-sky="night"] body:before {
+    animation: glimmer 5s infinite alternate ease-in-out;
+  }
+  [data-sky="night"] .friend:after {
+    content: "";
+    position: absolute;
+    top: 7%;
+    right: 9%;
+    width: 19%;
+    height: 2px;
+    background: linear-gradient(90deg, #fff5d9, transparent);
+    transform-origin: left;
+    pointer-events: none;
+    animation: meteor 18s 1s infinite both;
+  }
+  main button:not(.zcell):active {
+    scale: 0.97;
+  }
+  main button {
+    transition: scale 0.16s cubic-bezier(0.2, 1.8, 0.5, 1);
+  }
+  .friend:active .pin {
+    rotate: 25deg;
+  }
+  main #slip .paper {
+    animation: none;
+    position: relative;
+  }
+  main #slip .paper > *:not(.sticks) {
+    display: block;
+    animation: unfold 0.5s 0.48s both;
+  }
+  .sticks {
+    display: block;
+    position: absolute;
+    left: calc(50% - 18px);
+    top: calc(50% - 26px);
+    width: 36px;
+    height: 52px;
+    animation: toss 0.64s both;
+    pointer-events: none;
+  }
+  .sticks:after {
+    content: "福";
+    position: absolute;
+    inset: 17px 0 0;
+    background: #aa4938;
+    color: #ffe7ae;
+    text-align: center;
+    border-radius: 4px 4px 10px 10px;
+    line-height: 35px;
+    font: bold 21px/35px serif;
+    border: 2px solid #d6ab64;
+  }
+  .sticks i {
+    position: absolute;
+    top: 0;
+    left: 15px;
+    background: #e5b46b;
+    border-radius: 4px;
+    width: 6px;
+    height: 40px;
+    transform-origin: bottom;
+  }
+  .sticks i:first-child {
+    rotate: -21deg;
+  }
+  .sticks i:last-child {
+    rotate: 21deg;
+  }
+  .sticks i:nth-child(2) {
+    animation: liftStick 0.55s both;
+  }
+}
+@keyframes liftStick {
+  65%,
+  100% {
+    transform: translateY(-22px);
+  }
+}
+@keyframes toss {
+  0%,
+  22%,
+  44%,
+  66% {
+    transform: rotate(-13deg);
+  }
+  11%,
+  33%,
+  55% {
+    transform: rotate(13deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+  }
+}
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 100%);
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    clip-path: inset(-8px);
+    opacity: 1;
+  }
+}
+@keyframes glimmer {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes meteor {
+  0%,
+  7%,
+  100% {
+    opacity: 0;
+    transform: rotate(-30deg);
+  }
+  1% {
+    opacity: 0.95;
+  }
+  6%,
+  7% {
+    transform: translate(-110px, 64px) rotate(-30deg);
+    opacity: 0;
+  }
+}

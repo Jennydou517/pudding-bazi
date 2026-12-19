@@ -1,0 +1,116 @@
+.agenda strong,
+.atask {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.agenda .addPlan {
+  background: light-dark(#203451,#384f77);
+  color: #ffefca;
+  border-radius: 20px;
+  padding: 6px 13px;
+  font-size: 14px;
+}
+.agenda form {
+  background: light-dark(#f8f2e7,#263855);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.agenda input {
+  width: 100%;
+  padding: 8px 4px;
+  background: light-dark(white,#1c2b46);
+  border-radius: 7px;
+  font-size: 14px;
+}
+.agenda form .row {
+  margin-top: 8px;
+  gap: 6px;
+}
+.afilter {
+  margin: 12px 0;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.afilter button {
+  font-size: 13px;
+  padding: 5px 9px;
+  border-radius: 12px;
+}
+.afilter button:last-child {
+  margin-left: auto;
+}
+.afilter button[aria-pressed="true"] {
+  background: light-dark(#f5e8cf,#34415b);
+  color: light-dark(#825929,#efca91);
+}
+.atask {
+  border-top: 1px dashed light-dark(#e8d9be,#3c4e68);
+  padding: 6px 0;
+}
+.atask button {
+  padding: 6px;
+  color: light-dark(#816642,#efca91);
+}
+.atask .tick {
+  border: 1px solid light-dark(#ba985f,#3c4e68);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+.tick[aria-pressed="true"] {
+  background: light-dark(#e1eee5,#203f47);
+}
+.tick[aria-pressed="true"] + button span {
+  text-decoration: line-through;
+  opacity: 0.58;
+}
+.atask .atext {
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  align-items: start;
+  text-align: left;
+  color: light-dark(#203451,#e6edff);
+  overflow-wrap: anywhere;
+}
+.atext span {
+  max-width: 100%;
+}
+.agenda p {
+  font-size: 14px;
+}
+.agenda > small {
+  font-size: 12px;
+}
+.planmark {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: #358672;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.planmark.done {
+  background: transparent;
+  border: 1px solid #358672;
+}
+.active .planmark {
+  outline: 1px solid light-dark(#fff,#3c4e68);
+}
+.compactPlan {
+  padding: 10px 14px;
+}
+.compactPlan p {
+  margin: 4px 0;
+  color: light-dark(#786b56,#efca91);
+  font-size: 13px;
+}
+.atask .atext span {
+  overflow-wrap: anywhere;
+  width: 100%;
+  text-align: left;
+}

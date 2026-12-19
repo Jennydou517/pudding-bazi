@@ -257,6 +257,31 @@ function Stage({ v, p, day, focus, go, ids }: Context & { v: Cycle }) {
   const [stage, choose] = useState(current);
   const story = stageStory(data, stage, focus || stageLeads(data, ids)[stage]);
   const item = data[stage];
+  const turns = useMemo(() => {
+    if (v.index !== 1) return [];
+    const rows = data.flatMap((x) => x.group);
+    const changes = rows
+      .slice(1)
+      .map((row, i) => {
+        const before = rows[i].scores[story.id],
+          after = row.scores[story.id];
+        return { day: row.day, before, after, delta: after - before };
+      })
+      .filter((x) => Math.abs(x.delta) >= 5)
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    const picks: typeof changes = [];
+    for (const x of changes) {
+      if (
+        picks.every(
+          (y) =>
+            Math.abs(Date.parse(y.day) - Date.parse(x.day)) >= 3 * 86400000,
+        )
+      )
+        picks.push(x);
+      if (picks.length === 2) break;
+    }
+    return picks.sort((a, b) => a.day.localeCompare(b.day));
+  }, [data, story.id, v.index]);
   const others = focus
     ? []
     : ids
@@ -306,11 +331,47 @@ function Stage({ v, p, day, focus, go, ids }: Context & { v: Cycle }) {
             : "先把能提前安排的小事处理好，临时决定就少一些。"}
         </p>
       )}
-      <p>{story.text}</p>
+      <p>
+        {story.text} {story.pattern}
+      </p>
       <p className="rhythm">{story.note}</p>
       <button className="peakLink" onClick={() => go(story.peak, story.id)}>
         {story.metric} <ChevronRight size={14} />
       </button>
+      {v.index === 1 && (
+        <details className="turns">
+          <summary>{topics[story.id]} · 本月转折点</summary>
+          <small>
+            按节气月比较相邻两天的娱乐评分，选出变化至少 5 分、相隔至少 3
+            天的两处最大变化。点日期查看日历。
+          </small>
+          {!turns.length && <p>这个月变化平缓，按原计划安排就好。</p>}
+          {turns.map((x) => (
+            <button key={x.day} onClick={() => go(x.day, story.id)}>
+              <b>
+                {x.day.slice(5).replace("-", "/")}　{x.before} → {x.after} 分 ›
+              </b>
+              {x.delta > 0
+                ? [
+                    "",
+                    "试着做一次限时练习。",
+                    "约对方做件都喜欢的小事。",
+                    "抽空核对本月的储蓄进度。",
+                    "适合把路线和集合时间定下来。",
+                    "把想说的话整理好再聊。",
+                  ][story.id]
+                : [
+                    "",
+                    "给难题留出订正时间。",
+                    "别急着从一条消息猜对方的心思。",
+                    "想买的东西先放一晚。",
+                    "两段行程之间多留一点时间。",
+                    "给自己留一段安静时间。",
+                  ][story.id]}
+            </button>
+          ))}
+        </details>
+      )}
       <Roundup items={others} />
     </div>
   );
@@ -351,7 +412,7 @@ function Card({ v, p, day, focus, go, ids }: Context & { v: Cycle }) {
             <h3>{title}</h3>
             <span className="dayTag">{topics[daily.id]}</span>
           </div>
-          <small>{daily.metric}</small>
+          <small>{daily.metric.slice(topics[daily.id].length).trim()}</small>
           <p>
             {daily.contrast}
             {body}
@@ -391,8 +452,7 @@ function Card({ v, p, day, focus, go, ids }: Context & { v: Cycle }) {
         </>
       )}
       <button aria-expanded={open} onClick={() => O(!open)}>
-        日主 {v.master} · {v.star}　{open ? "收起" : "看依据和时段"}{" "}
-        <ChevronDown size={15} />
+        {open ? "收起" : "查看时段与建议"} <ChevronDown size={15} />
       </button>
       {open && (
         <div className="basis">
@@ -406,37 +466,8 @@ function Card({ v, p, day, focus, go, ids }: Context & { v: Cycle }) {
             <strong>{["这一年", "这个月", "这一天"][v.index]}</strong>
             {steps[2 - v.index]}
           </p>
-          <p>
-            你出生日的天干是「{v.master}」，也叫日主。{v.name}天干「
-            {v.pillar[0]}」与它的五行、阴阳关系，在十神中叫「{v.star}
-            」。这张卡把它解读为「{up}」的主题。
-          </p>
-          {v.links.length ? (
-            <>
-              <p>
-                {v.links
-                  .map(
-                    (x) =>
-                      v.pillar[1] +
-                      "与本命" +
-                      x.where +
-                      "支" +
-                      x.branch +
-                      "为" +
-                      x.kind,
-                  )
-                  .join("，")}
-                。
-              </p>
-              {match && <p>六合常用来比喻配合，可以试试请熟悉的人一起做。</p>}
-              {clash && <p>六冲常用来比喻变动，重要安排可以多留一个备选。</p>}
-              {v.links.some((x) => x.kind === "同支") && (
-                <p>同支指两个地支相同，可以回看相似情境里的旧习惯。</p>
-              )}
-            </>
-          ) : (
-            <p>与本命四支均未见六合、六冲或同支。</p>
-          )}
+          {match && <p>需要配合时，可以先请熟悉的人一起做。</p>}
+          {clash && <p>重要安排可以多留一个备选。</p>}{" "}
           <small>
             {v.rule} · 出生地时间
             <br />
@@ -479,34 +510,15 @@ export function Insights({
         <Sparkles size={18} />
         　八字流运解读
       </h2>
+      <div className="periods">
+        {["流日", "流月", "流年"].map((s, i) => (
+          <button key={s} aria-pressed={filter === i} onClick={() => F(i)}>
+            {s}
+          </button>
+        ))}
+      </div>
       {data && p ? (
         <>
-          <div className="periods">
-            {["流日", "流月", "流年"].map((s, i) => (
-              <button key={s} aria-pressed={filter === i} onClick={() => F(i)}>
-                {s}
-              </button>
-            ))}
-          </div>
-          <details className="profile-use">
-            <summary>
-              已用你的出生档案 · 日主{data[0].master} · {day}
-            </summary>
-            <p>
-              本命盘按你填写的出生日期、时间和时区排出。
-              {p.trueSun
-                ? "你已启用真太阳时，日柱和时柱会按出生地经度校正。"
-                : "你选择了出生地的钟表时间。"}
-            </p>
-            <p>
-              查看 {day} 的流运时，用出生地时区中午 12
-              点判断当天适用的年、月、日干支。这个时间不会替换你的出生时间。
-            </p>
-            <p>
-              个人评分与解读都用到了你的日主、四柱地支和所选日期的流年、流月、流日。
-            </p>
-            <button onClick={edit}>核对出生档案 ›</button>
-          </details>
           <div className="lenses" role="group" aria-label="解读主题">
             {topics.map(
               (t, i) =>
@@ -541,11 +553,25 @@ export function Insights({
           )}
         </>
       ) : (
-        <button onClick={edit}>
-          {p
-            ? "当前日期无法排盘，请核对时区"
-            : "添加出生档案，查看流日、流月和流年 ›"}
-        </button>
+        <>
+          <p aria-live="polite">
+            {
+              [
+                "流日 · " + day + "，查看当天各时段的变化。",
+                "流月 · 以节气划分月份，查看本月各阶段的变化。",
+                "流年 · 以立春为界，查看全年各阶段的变化。",
+              ][filter]
+            }
+          </p>
+          <button onClick={edit}>
+            {p
+              ? "当前日期无法排盘，请核对时区"
+              : "去「我的」建立档案，查看个人" +
+                ["流日", "流月", "流年"][filter] +
+                "解读 ›"}
+          </button>
+          {!p && <p>已有档案备份？请到「我的」选择「恢复备份」。</p>}
+        </>
       )}
     </div>
   );

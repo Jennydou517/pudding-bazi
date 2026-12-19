@@ -68,10 +68,25 @@ export function Liuyao() {
           ))}
         </div>
       )}
-      <div className="pair">
-        {diagram(false)}
-        {complete && diagram(true)}
-      </div>
+      {!complete && (
+        <div className="steps" aria-label={"已摇 " + count + " 次"}>
+          {levels.map((v, i) => (
+            <span
+              key={v}
+              aria-current={count === i ? "step" : undefined}
+              className={i < count ? "done" : ""}
+            >
+              {v}爻
+            </span>
+          ))}
+        </div>
+      )}
+      {count > 0 && (
+        <div className="pair">
+          {diagram(false)}
+          {complete && diagram(true)}
+        </div>
+      )}
       <p aria-live="polite">
         {complete
           ? moves.some(Boolean)
@@ -113,6 +128,19 @@ export function Liuyao() {
       >
         {complete ? "重新起卦" : "摇铜钱　" + (count + 1) + " / 6"}
       </button>
+      {!!count && !complete && (
+        <button
+          className="restartCast"
+          onClick={() => {
+            if (confirm("清空已摇出的爻，保留问题重新开始？")) {
+              set([]);
+              window.scrollTo(0, 0);
+            }
+          }}
+        >
+          修改问题并重摇
+        </button>
+      )}
       <details>
         <summary>怎么看卦象？</summary>三枚铜钱，字面计 2，背面计 3。相加得 7
         为少阳，8 为少阴，保持不变。6 为老阴（×），变为阳。9

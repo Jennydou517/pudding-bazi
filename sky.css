@@ -1,0 +1,231 @@
+:root {
+  color-scheme: light;
+  --skyGold: #90612d;
+}
+:root[data-sky="night"] {
+  color-scheme: dark;
+  --skyGold: #ffda94;
+  background: #101a30;
+}
+[data-sky="night"] body {
+  background:
+    radial-gradient(ellipse at 50% 0, #24396180, transparent 65%),
+    linear-gradient(#0c152a, #172642);
+  background-attachment: fixed;
+  color: #edf1ff;
+}
+[data-sky="night"] body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 14px 27px, #ffdfa4 1px, transparent 1.45px),
+    radial-gradient(circle at 72px 15px, #edfaff 0.65px, transparent 1.25px),
+    radial-gradient(circle at 70px 61px, #d7dfff 1px, transparent 1.5px);
+  background-size:
+    177px 209px,
+    93px 143px,
+    239px 311px;
+  opacity: 0.36;
+}
+#root {
+  position: relative;
+}
+.skySettings div {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0;
+}
+.skySettings button {
+  flex: 1;
+  border-radius: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+}
+.skySettings [aria-pressed="true"] {
+  background: #f6ead6;
+  color: #865924;
+}
+[data-sky="night"] .skySettings [aria-pressed="true"] {
+  background: #405278;
+  color: #ffe1a5;
+}
+[data-sky="night"] .hero {
+  background: radial-gradient(ellipse, #89aafa25, transparent 69%);
+}
+.asleep {
+  display: none;
+}
+[data-sky="night"] .hero :is(.eyes, .yawn) {
+  display: none;
+}
+[data-sky="night"] .hero .asleep {
+  display: inline;
+}
+[data-sky="night"] .hero .tail {
+  animation-duration: 7s;
+}
+[data-sky="night"] .hero .tap {
+  animation: none;
+}
+[data-sky="night"] .hero:active .eyes {
+  display: inline;
+}
+[data-sky="night"] .hero:active .asleep {
+  display: none;
+}
+[data-sky="night"] .sleepZ {
+  animation: doze 4s ease-in-out infinite;
+}
+[data-sky="night"] nav {
+  background: #121e35f5;
+}
+[data-sky="night"] :is(.trend, .life) svg text {
+  fill: #e5ecff;
+}
+[data-sky="night"] .trend svg path {
+  stroke: #7b8eac;
+}
+[data-sky="night"] .trend svg circle {
+  stroke: #d9e4ff;
+}
+[data-sky="night"] .week .skyMark {
+  color: #a7e1cd;
+}
+[data-sky="night"] .week button.active,
+[data-sky="night"] .zboard .zpick {
+  box-shadow: inset 0 0 0 1.5px #eac88e;
+}
+[data-sky="night"] .zlines {
+  stroke: #efca86;
+}
+[data-sky="night"] .ink {
+  filter: brightness(1.25);
+}
+[data-sky="night"] .paper {
+  background: linear-gradient(150deg, #35476c, #192842 72%);
+  outline-color: #b69461;
+}
+[data-sky="night"] .paper:before {
+  color: #f5cf82;
+}
+.paper {
+  position: relative;
+  transform-origin: top center;
+}
+.paper:before {
+  content: "✦";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  transform: translateX(-50%);
+  color: #b08442;
+}
+main button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--skyGold);
+  outline-offset: 2px;
+}
+main p {
+  line-height: 1.78;
+}
+main h2 {
+  letter-spacing: 0.05em;
+}
+.kweek button[aria-pressed="true"] span {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: color 0.25s;
+  }
+  main .paper {
+    animation: drawSlip 0.55s cubic-bezier(0.2, 0.72, 0.22, 1) both;
+  }
+  .paper b,
+  .paper p {
+    display: block;
+    animation: inkIn 0.45s 0.18s both;
+  }
+  .ritual button[aria-expanded="true"] svg:first-child {
+    animation: jingle 0.48s;
+  }
+  nav .selected svg {
+    animation: stampIn 0.32s;
+  }
+  .kweek button[aria-pressed="true"] span,
+  .tick[aria-pressed="true"] {
+    animation: stampIn 0.38s;
+  }
+  .kweek button[aria-pressed="true"] span:after {
+    content: "✦";
+    position: absolute;
+    color: var(--skyGold);
+    animation: spark 0.65s both;
+    pointer-events: none;
+  }
+  .krewards .won svg {
+    animation: stampIn 0.48s;
+  }
+}
+@keyframes doze {
+  50% {
+    transform: translateY(-5px);
+    opacity: 0.5;
+  }
+}
+@keyframes drawSlip {
+  from {
+    opacity: 0.1;
+    clip-path: inset(0 0 97%);
+    transform: translateY(-6px) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-10px);
+    transform: none;
+  }
+}
+@keyframes inkIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jingle {
+  25% {
+    transform: rotate(16deg);
+  }
+  65% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes stampIn {
+  0% {
+    transform: scale(0.76) rotate(-8deg);
+  }
+  56% {
+    transform: scale(1.13) rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -16px);
+  }
+}

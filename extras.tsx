@@ -1,3 +1,5 @@
+import { kitSchema, readKit } from "./CalendarKit";
+import { planSchema, readPlans } from "./Agenda";
 import { Owner, PrivateAI } from "./PrivateAI";
 import { historyList, historySchema } from "./deck";
 import { useState } from "react";
@@ -12,6 +14,8 @@ const entry = z.object({
 });
 const schema = z.object({
   version: z.literal(1),
+  plans: planSchema.optional(),
+  kit: kitSchema.optional(),
   tarot: historySchema.optional(),
   notes: z.record(z.iso.date(), entry),
   hide: z.array(z.number().int().min(0).max(9)),
@@ -40,6 +44,8 @@ export function Backup({ p, hide }: { p: Profile | null; hide: number[] }) {
       [
         JSON.stringify({
           version: 1,
+          plans: readPlans(),
+          kit: readKit(),
           tarot: historyList(),
           profile: p,
           hide,
@@ -70,15 +76,20 @@ export function Backup({ p, hide }: { p: Profile | null; hide: number[] }) {
             (data.tarot
               ? "占卜记录将替换为备份中的 " + data.tarot.length + " 条。"
               : "将保留现有占卜记录。") +
+            (data.plans
+              ? "日程将替换为备份中的 " + data.plans.length + " 条。"
+              : "保留现有日程。") +
+            (data.kit
+              ? "备份中的倒数日和习惯将覆盖当前记录。"
+              : "保留当前倒数日和习惯。") +
             "建议先导出当前数据。继续？",
         )
       )
         return;
-      const keys: ("notes" | "profile" | "hide" | "tarot")[] = [
-        "notes",
-        "profile",
-        "hide",
-      ];
+      const keys: ("notes" | "profile" | "hide" | "tarot" | "plans" | "kit")[] =
+        ["notes", "profile", "hide"];
+      if (data.kit) keys.push("kit");
+      if (data.plans) keys.push("plans");
       if (data.tarot) keys.push("tarot");
       const previous = keys.map((k) => localStorage.getItem("pudding1" + k));
       try {
@@ -104,7 +115,7 @@ export function Backup({ p, hide }: { p: Profile | null; hide: number[] }) {
         <b>本地数据</b>
         <p>
           <small>
-            包含出生档案、显示设置及旧版记录（如有）。备份文件未加密，请妥善保管。
+            包含出生档案、日程、倒数日、习惯、显示设置及旧版记录（如有）。备份文件未加密，请妥善保管。
           </small>
         </p>
         <button onClick={download}>导出 JSON 备份</button>

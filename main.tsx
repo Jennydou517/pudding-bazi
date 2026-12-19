@@ -1,5 +1,11 @@
+import { CalendarKit, skyMonth, SkyMark } from "./CalendarKit";
+import { Life } from "./Life";
+import { Agenda, readPlans } from "./Agenda";
+import { Ink } from "./CalendarInk";
+import { Ziwei } from "./Ziwei";
+import { Trend } from "./Trend";
 import { Liuyao } from "./Liuyao";
-import { Ritual, Hours, Lucky } from "./Today";
+import { Ritual, Lucky } from "./Today";
 import { Layers } from "lucide-react";
 import "./ritual.css";
 import { summary, type Unit } from "./engine";
@@ -22,22 +28,13 @@ import {
   SlidersHorizontal,
   ChevronRight,
   ChevronLeft,
-  BookOpen,
-  Heart,
-  Wallet,
-  Compass,
-  Smile,
-  Shirt,
-  Clock,
-  Feather,
-  Stars,
   X,
   Sparkles,
-  Cat,
 } from "lucide-react";
 import { chart, forecast, labels, type Profile } from "./engine";
-import cat from "./cat.svg?raw";
+import { Companion } from "./Companion";
 import "./style.css";
+import { useSky } from "./Sky";
 registerSW({
   onRegisteredSW(_, r) {
     if (r) {
@@ -48,19 +45,52 @@ registerSW({
     }
   },
 });
-const icons = [
-    Sun,
-    BookOpen,
-    Heart,
-    Wallet,
-    Compass,
-    Smile,
-    Shirt,
-    Stars,
-    Clock,
-    Cat,
-  ],
-  tabs = ["今日", "日历", "六爻", "命盘", "我的"];
+function ScoreCharm({ id }: { id: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {
+        [
+          null,
+          <g>
+            <path
+              fillOpacity=".22"
+              d="M12 7Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 2Z"
+            />
+            <path d="M12 7v13M6 9l2 .5M16 9.5l2-.5" />
+          </g>,
+          <g>
+            <path d="M12 21C8 18 2 14 2 8.5 2 3 9 2 12 7c3-5 10-4 10 1.5C22 14 16 18 12 21Z" />
+            <path d="M5.5 9q0-2 2-2" fill="none" stroke="white" />
+          </g>,
+          <g>
+            <circle cx="12" cy="12" r="9.5" fillOpacity=".25" />
+            <path
+              d="m12 6 1.8 4 4.2.5-3.2 3 .8 4.2-3.6-2-3.6 2 .8-4.2-3.2-3 4.2-.5Z"
+              strokeWidth="1"
+            />
+          </g>,
+          <g>
+            <path d="M2 10 22 3l-6 18-5-7Z" fillOpacity=".28" />
+            <path d="M11 14 22 3M11 14l-2 5" fill="none" />
+          </g>,
+          <g>
+            <circle cx="12" cy="12" r="9.5" fillOpacity=".23" />
+            <path d="M8.5 10v1m7-1v1M8 14q4 5 8 0" fill="none" />
+          </g>,
+        ][id]
+      }
+    </svg>
+  );
+}
+const tabs = ["今日", "日历", "六爻", "命盘", "我的"];
 const now = () => D.local().toISODate()!,
   fmt = (d: D) => d.toISODate()!,
   read = (k: string) =>
@@ -77,6 +107,13 @@ function save(k: string, v: unknown) {
 const min = "1901-01-01",
   max = "2099-12-31";
 function App() {
+  const skySettings = useSky();
+  const [plans, setPlans] = useState(readPlans);
+  const marks = useMemo(() => {
+    const m = new Map<string, boolean>();
+    for (const x of plans) m.set(x.date, (m.get(x.date) ?? true) && x.done);
+    return m;
+  }, [plans]);
   const [today, T] = useState(now),
     [tab, B] = useState(0),
     [slipDay, openSlip] = useState(""),
@@ -86,7 +123,6 @@ function App() {
     [p, P] = useState<Profile | null>(() => read("profile")),
     [hide, H] = useState<number[]>(() => read("hide") || []),
     [modal, M] = useState(-1),
-    [talk, S] = useState(""),
     [filter, F] = useState(0),
     [days, N] = useState(7),
     [plain, L] = useState(false);
@@ -95,8 +131,20 @@ function App() {
     return () => clearInterval(t);
   }, []);
   useEffect(() => {
-    S("");
     window.scrollTo(0, 0);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document
+        .querySelectorAll("main > :not(header,nav,dialog,[hidden])")
+        .forEach((el) =>
+          el.animate(
+            [
+              { opacity: 0.45, translate: "0 5px" },
+              { opacity: 1, translate: "0 0" },
+            ],
+            { duration: 220, easing: "ease-out" },
+          ),
+        );
+    }
   }, [tab, today]);
   useEffect(() => {
     if (modal < 0) return;
@@ -119,15 +167,6 @@ function App() {
     if (s >= min && s <= max && D.fromISO(s).isValid) A(s);
   };
   const detail = (i: number) => M(i);
-  function speak() {
-    const a = [
-      "本喵只收罐头，不收画饼。",
-      "摸一下就好，别得寸进尺。",
-      "水晶球说，你该休息了。",
-      "看什么？没见过天才猫吗？",
-    ].filter((v) => v !== talk);
-    S(a[Math.floor(Math.random() * a.length)]);
-  }
   const list = (
     <>
       <div className="row">
@@ -156,7 +195,6 @@ function App() {
                     onClick={() => {
                       U(x);
                       setOffset(0);
-                      S("");
                     }}
                   >
                     {x
@@ -199,7 +237,7 @@ function App() {
                       <b>{show(i)}</b>
                       <span>
                         {["", "学业", "桃花", "财运", "出行", "情绪"][i]}
-                        <ChevronRight size={11} />
+                        <ScoreCharm id={i} />
                       </span>
                     </button>
                   ))}
@@ -234,62 +272,70 @@ function App() {
           toggle={() => openSlip(slipDay === day ? "" : day)}
         />
       )}
-      <Insights
-        hide={hide}
-        p={p}
-        day={day}
-        edit={() => M(11)}
-        go={(s, i) => {
-          A(s);
-          F(i);
-          B(1);
-          window.scrollTo(0, 0);
-        }}
-      />
-      <div className="grid">
-        {labels.map((label, i) => {
-          const I = icons[i];
-          return !hide.includes(i) && (i >= 6 || tab) ? (
-            <button key={i} className={"tile t" + i} onClick={() => detail(i)}>
-              <span>
-                <I size={19} /> {i === 7 && day !== today ? "当日宜忌" : label}
-                <b>{f.scores[i]}</b>
-              </span>
-              <small>{f.pairs[i][0]}</small>
-            </button>
-          ) : null;
-        })}
-      </div>
-      {!tab && (
-        <>
-          <Lucky key={"l" + day} day={day} p={p} hide={hide} />
-          <Hours
-            key={"h" + day + JSON.stringify(p)}
-            day={day}
-            p={p}
-            hide={hide}
-          />
-        </>
+      {!tab && <Lucky key={"l" + day} day={day} p={p} hide={hide} />}
+      {tab === 0 && (
+        <Insights
+          hide={hide}
+          p={p}
+          day={day}
+          edit={() => B(4)}
+          go={(s, i) => {
+            A(s);
+            F(i);
+            B(1);
+            window.scrollTo(0, 0);
+          }}
+        />
       )}
       <Reading key={"reading" + day + JSON.stringify(p)} date={day} p={p} />
       <footer>历法取自 lunar-typescript · 评分与解读仅供娱乐</footer>
     </>
+  );
+  const monthKey = date.slice(0, 7);
+  const sky = useMemo(
+    () => (tab === 1 ? skyMonth(monthKey) : {}),
+    [monthKey, tab],
   );
   const data = useMemo(() => {
     if (tab !== 1) return;
     const start = D.fromISO(date, { zone: "UTC" }),
       first = start.startOf("month"),
       score = (day: D) => forecast(fmt(day), p).scores[filter];
+    const rows = Array.from(
+      { length: first.daysInMonth! },
+      (_, i) => forecast(fmt(first.plus({ days: i })), p).scores,
+    );
+    const picks = [1, 2, 4]
+      .filter((id) => !hide.includes(id))
+      .map((id) => {
+        const scores = rows.map((row) => row[id]),
+          best = Math.max(...scores);
+        const winners = scores.flatMap((s, i) => (s === best ? [i + 1] : []));
+        return {
+          id,
+          name: id === 1 ? "学习" : id === 2 ? "约会" : "出行",
+          best,
+          winners,
+          day:
+            winners.find((n) => fmt(first.set({ day: n })) >= today) ??
+            winners[0],
+        };
+      });
     return {
       first,
-      month: Array.from({ length: first.daysInMonth! }, (_, i) =>
-        score(first.plus({ days: i })),
-      ),
-      points: Array.from({ length: days }, (_, i) =>
-        score(start.plus({ days: i })),
+      picks,
+      month: rows.map((row) => row[filter]),
+      points: Array.from(
+        {
+          length: Math.min(
+            days,
+            1 + D.fromISO(max, { zone: "UTC" }).diff(start, "days").days,
+          ),
+        },
+        (_, i) => score(start.plus({ days: i })),
       ),
     };
-  }, [date, days, filter, c, tab]);
+  }, [date, days, filter, p, tab, hide, today]);
   return (
     <main>
       <header>
@@ -297,9 +343,7 @@ function App() {
         <h1>
           {["布丁占星馆", "运势日历", "六爻起卦", "我的命盘", "我的"][tab]}
         </h1>
-        <button aria-label="个人档案" onClick={() => M(11)}>
-          <UserRound />
-        </button>
+        <span aria-hidden="true" style={{ width: 24 }} />{" "}
       </header>
       {!tab && (
         <>
@@ -314,36 +358,28 @@ function App() {
             {"一二三四五六日"[d.weekday - 1]} <i /> 农历{f.lunar.split(" ·")[0]}{" "}
             <ChevronRight size={14} />
           </button>
-          <button
-            className="hero"
-            aria-label="和布丁聊天"
-            onClick={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const hit =
-                Math.hypot(
-                  ((e.clientX - rect.left) / rect.width) * 360 - 180,
-                  ((e.clientY - rect.top) / rect.height) * 222 - 178,
-                ) < 31;
-              if (!hit) return speak();
+          <Companion
+            key={day}
+            day={day}
+            birthday={p?.date}
+            hidden={hide.includes(9)}
+            message={f.msg}
+            draw={() => {
               openSlip(day);
               requestAnimationFrame(() =>
-                document
-                  .querySelector("#slip")
-                  ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+                document.querySelector("#slip")?.scrollIntoView({
+                  block: "center",
+                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "instant"
+                    : "smooth",
+                }),
               );
             }}
-            dangerouslySetInnerHTML={{ __html: cat }}
           />
-          {!hide.includes(9) && (
-            <button className="bubble" onClick={speak}>
-              <span>布丁说</span>
-              {talk || f.msg}
-            </button>
-          )}
-          {hide.includes(9) && talk && <p>{talk}</p>}
           {!p && (
-            <button className="guest" onClick={() => M(11)}>
-              访客运势 · 添加出生档案，查看个人解读 <ChevronRight size={14} />
+            <button className="guest" onClick={() => B(4)}>
+              访客运势 · 去「我的」建立档案 <ChevronRight size={14} />
             </button>
           )}
           <div className="seven" role="group" aria-label="昨天、今天和未来五天">
@@ -358,7 +394,6 @@ function App() {
                   onClick={() => {
                     setOffset(delta);
                     U(null);
-                    S("");
                   }}
                 >
                   <span>
@@ -400,6 +435,16 @@ function App() {
               <ChevronRight />
             </button>
           </div>
+          <CalendarKit
+            date={date}
+            today={today}
+            p={p}
+            sky={sky}
+            go={(s, id) => {
+              change(s);
+              if (id !== undefined) F(id);
+            }}
+          />
           <section>
             <div className="row">
               <select value={filter} onChange={(e) => F(+e.target.value)}>
@@ -411,80 +456,100 @@ function App() {
               </select>
               <button onClick={() => A(today)}>回到今天</button>
             </div>
-            <div className="week">
+            <div className={"week" + (data.picks.length ? " stamped" : "")}>
               {Array.from("一二三四五六日").map((v) => (
                 <small key={v}>{v}</small>
               ))}
               {data.month.map((s, i) => (
                 <button
                   key={i}
+                  aria-label={
+                    fmt(d.set({ day: i + 1 })) +
+                    " " +
+                    labels[filter] +
+                    s +
+                    "分" +
+                    data.picks
+                      .filter((x) => x.winners.includes(i + 1))
+                      .map((x) => " " + x.name + "推荐日")
+                      .join("")
+                  }
+                  aria-pressed={d.day === i + 1}
+                  aria-current={
+                    today === fmt(d.set({ day: i + 1 })) ? "date" : undefined
+                  }
                   style={{
                     gridColumn: i === 0 ? data.first.weekday : undefined,
                   }}
                   className={
-                    d.day === i + 1
-                      ? "active"
-                      : s === Math.max(...data.month)
-                        ? "peak"
-                        : ""
+                    (d.day === i + 1 ? "active " : "") +
+                    (s === Math.max(...data.month) ? "peak" : "")
                   }
                   onClick={() => A(fmt(d.set({ day: i + 1 })))}
                 >
                   {i + 1}
+                  <SkyMark event={sky[i + 1]} />
+                  {marks.has(fmt(d.set({ day: i + 1 }))) && (
+                    <span
+                      className={
+                        marks.get(fmt(d.set({ day: i + 1 })))
+                          ? "planmark done"
+                          : "planmark"
+                      }
+                    />
+                  )}
                   <small>{s}</small>
+                  <span className="stamps">
+                    {data.picks
+                      .filter((x) => x.winners.includes(i + 1))
+                      .map((x) => (
+                        <Ink key={x.id} id={x.id} />
+                      ))}
+                  </span>
                 </button>
               ))}
             </div>
-            <small>金圈标记本月最高分 · {p ? "个人" : "访客"}运势</small>
+            <small>
+              {plans.length > 0 && "绿点待办 · 空心已完成 · "}金圈标记本月最高分
+              · {p ? "个人" : "访客"}运势
+            </small>
+            {data.picks.length > 0 && (
+              <div className="inklegend">
+                {data.picks.map((x) => (
+                  <span key={x.id}>
+                    <Ink id={x.id} />
+                    {x.name}
+                  </span>
+                ))}
+                <small>各项月最高分</small>
+              </div>
+            )}{" "}
           </section>
-          <section>
-            <div className="row">
-              <b>
-                {labels[filter]} · {f.scores[filter]} 分
-              </b>
-              <button onClick={() => N(days === 7 ? 30 : 7)}>
-                {days} 日曲线 ⇄
-              </button>
-            </div>
-            <svg viewBox="0 0 320 90">
-              <path d="M8 20H312M8 50H312M8 80H312" stroke="#ece2d1" />
-              <polyline
-                fill="none"
-                stroke="#b08851"
-                strokeWidth="2"
-                points={data.points
-                  .map(
-                    (s, i) => 8 + (i * 304) / (days - 1) + "," + (200 - 2 * s),
-                  )
-                  .join(" ")}
-              />
-              {data.points.map((s, i) => (
-                <circle
-                  key={i}
-                  onClick={() => change(fmt(d.plus({ days: i })))}
-                  cx={8 + (i * 304) / (days - 1)}
-                  cy={200 - 2 * s}
-                  r="3"
-                  fill="#21365a"
-                >
-                  <title>{s}</title>
-                </circle>
-              ))}
-            </svg>
-            <div className="row">
-              <small>{d.toFormat("MM/dd")}</small>
-              <small>{d.plus({ days: days - 1 }).toFormat("MM/dd")}</small>
-            </div>
-            <button onClick={() => M(filter)}>
-              {f.pairs[filter][0]} <ChevronRight size={16} />
-            </button>
-          </section>
-          {list}
+          <Agenda
+            date={date}
+            today={today}
+            plans={plans}
+            setPlans={setPlans}
+            go={change}
+          />
+          <Trend
+            key={date + "-" + filter + "-" + days}
+            date={d}
+            label={labels[filter]}
+            values={data.points}
+            days={days}
+            toggle={() => N(days === 7 ? 30 : 7)}
+            detail={() => M(filter)}
+            go={change}
+            tip={f.pairs[filter][0]}
+          />
+          <footer>历法取自 lunar-typescript · 评分与解读仅供娱乐</footer>
         </>
       )}
       <div hidden={tab !== 2}>
         <Liuyao />
       </div>
+      {tab === 3 && <Ziwei p={p} today={today} edit={() => B(4)} />}{" "}
       {tab === 3 &&
         (c && p ? (
           <>
@@ -531,12 +596,13 @@ function App() {
                 只计四柱明字，不代表强弱。年按立春、月按节交接，日按零点换日，晚子时的时干沿用库规则。
               </small>
             </section>
+            <Life key={JSON.stringify(p)} p={p} today={today} />
             <Charts p={p} today={today} />
           </>
         ) : (
           <section>建立档案后即可计算四柱。</section>
         ))}
-      {tab >= 3 && (
+      {tab === 4 && (
         <section>
           <button onClick={() => M(11)}>
             <UserRound /> {p ? "编辑" : "建立"}个人档案 <ChevronRight />
@@ -565,6 +631,7 @@ function App() {
           </section>
         </>
       )}
+      {tab === 4 && skySettings}
       {tab === 4 && <Backup p={p} hide={hide} />}
       <nav>
         {[Sun, CalendarDays, Layers, Orbit, UserRound].map((I, i) => (
@@ -575,7 +642,6 @@ function App() {
               if (i === 0) {
                 setOffset(0);
                 U(null);
-                S("");
                 window.scrollTo(0, 0);
               }
               if (i === 1 && tab === 0) A(day);

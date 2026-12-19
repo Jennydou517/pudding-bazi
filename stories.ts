@@ -1,3 +1,4 @@
+import { scenes } from "./scenes.ts";
 import { DateTime as D } from "luxon";
 import { cycles, forecast, type Profile } from "./engine.ts";
 export type Cycle = ReturnType<typeof cycles>[number];
@@ -420,13 +421,17 @@ export function dailySet(day: string, p: Profile) {
     const scores = forecast(prev.toISODate()!, p).scores;
     for (const i of allTopics) counts[i][band(scores[i])]++;
   }
+  const recent = Array.from(
+    { length: 6 },
+    (_, i) => forecast(date.minus({ days: i + 1 }).toISODate()!, p).scores,
+  );
   return allTopics.map((id) => {
     const n = f.scores[id],
       diff = n - before.scores[id],
       level = band(n),
       same = counts[id][level];
-    const [title, text] = (same % 4 < 2 ? daily : more)[id][
-      level * 2 + (same % 2)
+    const [title, text] = [daily, more, scenes][same % 3][id][
+      level * 2 + (Math.floor(same / 3) % 2)
     ];
     const metric =
       topics[id] +
@@ -438,12 +443,40 @@ export function dailySet(day: string, p: Profile) {
         : "比前一天" + (diff > 0 ? "高" : "低") + Math.abs(diff) + " 分");
     const dayEffect = f.factors[2].effects[id - 1],
       monthEffect = f.factors[1].effects[id - 1];
+
+    const past = recent.map((row) => row[id]);
+    const average = past.reduce((a, b) => a + b, 0) / past.length;
+    const delta = Math.round(n - average);
+    const run = past.findIndex((score, j) =>
+      diff > 0
+        ? score >= (j ? past[j - 1] : n)
+        : score <= (j ? past[j - 1] : n),
+    );
+    const length = run < 0 ? 6 : run;
+    const trend =
+      n > Math.max(...past)
+        ? "近七天里，这一天的" + topics[id] + "评分最高。"
+        : n < Math.min(...past)
+          ? "这一天的" +
+            topics[id] +
+            "分数在近七天里最低，可以给自己多留一点余地。"
+          : diff !== 0 && length >= 2
+            ? "这项评分已连续" +
+              length +
+              "天" +
+              (diff > 0 ? "上升。" : "回落。")
+            : Math.abs(delta) >= 4
+              ? "比前六天的平均水平" +
+                (delta > 0 ? "高" : "低") +
+                Math.abs(delta) +
+                "分。"
+              : "";
     const contrast =
       dayEffect > 2 && monthEffect < -2
-        ? "这个月在这方面偏慢，今天可以小步试一试。"
+        ? "这一天的势头比整月更积极，适合做一次小尝试。"
         : dayEffect < -2 && monthEffect > 2
-          ? "整月在这方面有助力，今天可以暂时放慢一点。"
-          : "";
+          ? "这个月整体有助力，今天可以稍微放慢脚步。"
+          : trend;
     return {
       id,
       title,
@@ -572,7 +605,36 @@ export function stageStory(
     to,
     metric,
     note,
+
     text: (yearly ? annual : monthly)[id][stage],
+    pattern: (() => {
+      const mid = Math.floor(group.length / 2),
+        mean = (a: typeof group) =>
+          a.reduce((sum, x) => sum + x.scores[id], 0) / a.length;
+      const gap = mean(group.slice(mid)) - mean(group.slice(0, mid));
+      const spread =
+        Math.max(...group.map((x) => x.scores[id])) -
+        Math.min(...group.map((x) => x.scores[id]));
+      const split = short(group[mid].day);
+      if (Math.abs(gap) >= 2)
+        return (
+          split +
+          "起，后半段的" +
+          topics[id] +
+          "均分比前半段" +
+          (gap > 0 ? "高" : "低") +
+          Math.abs(gap).toFixed(1) +
+          "分。" +
+          (gap > 0
+            ? "前半段可以先试一次，再把正式安排放在后半段。"
+            : "把最需要专注的环节往前放，后半段留给收尾。")
+        );
+      return spread >= 15
+        ? "前后两段的均分接近，但单日相差最多" +
+            spread +
+            "分。挑日子时可以多看连续几天的走势。"
+        : "前后两段的均分相差不到 2 分，按自己的时间表安排就好。";
+    })(),
     peak: peak.day,
     range: when(group[0].day) + "至" + when(group.at(-1)!.day),
   };

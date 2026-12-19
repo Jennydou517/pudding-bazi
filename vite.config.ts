@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   base: "./",
+  resolve: { extensions: [".tsx", ".ts", ".mjs", ".js", ".mts", ".jsx", ".json"] },
   plugins: [
     ai,
     VitePWA({

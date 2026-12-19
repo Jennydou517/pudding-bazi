@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { DateTime as D } from "luxon";
 import {
   ScrollText,
@@ -14,8 +14,7 @@ import {
   Feather,
   ChevronRight,
 } from "lucide-react";
-import { forecast, hourReadings, labels, type Profile } from "./engine";
-import { topics } from "./stories";
+import { forecast, type Profile } from "./engine";
 const poems = [
   ["春信", "风过旧枝，先有一芽。", "把酝酿很久的想法写成第一句话。"],
   [
@@ -76,6 +75,11 @@ export function Ritual({
       </div>
       {open && (
         <section className="paper">
+          <span className="sticks" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
           <small>{day} · 布丁签</small>
           <h2>✧　{name}　✧</h2>
           <b>{verse}</b>
@@ -164,64 +168,6 @@ export function Lucky({ day, p, hide }: Props) {
         </div>
         <p>{fields[id][2]}</p>
         <small>按当日五行配色和分数搭配，仅供娱乐。</small>
-      </section>
-    </>
-  );
-}
-export function Hours({ day, p, hide }: Props) {
-  const rows = useMemo(() => hourReadings(day, p), [day, p]);
-  const [id, S] = useState(() =>
-    rows.reduce(
-      (a, r, i) => (i >= 4 && i <= 10 && r.score > rows[a].score ? i : a),
-      4,
-    ),
-  );
-  const v = rows[id];
-  const best = [1, 2, 3, 4, 5]
-    .filter((i) => !hide.includes(i))
-    .sort((a, b) => v.scores[b - 1] - v.scores[a - 1])[0];
-  const tip = [
-    "",
-    "复习一页笔记，合上书讲给自己听。",
-    "认真听完对方的话，再分享自己的想法。",
-    "对照预算看一眼今天的支出。",
-    "核对下一趟行程和交通。",
-    "停下手头的事，给肩颈放个假。",
-  ];
-  return (
-    <>
-      <h2>✧　十二时辰</h2>
-      <section className="hours">
-        <div className="timebars">
-          {rows.map((r, i) => (
-            <button
-              aria-label={r.branch + "时 " + r.score + "分"}
-              key={i}
-              aria-pressed={id === i}
-              onClick={() => S(i)}
-            >
-              <i style={{ height: r.score + "%" }} />
-              {r.branch}
-            </button>
-          ))}
-        </div>
-        <div className="row">
-          <b>
-            {v.pillar}时 · {v.time}
-          </b>
-          <b>{v.score} 分</b>
-        </div>
-        <p>
-          {id < 4 || id === 11
-            ? "夜间以休息为先，不必为了分数熬夜。"
-            : best
-              ? topics[best] + " · " + tip[best]
-              : "挑一件力所能及的事就好。"}
-        </p>
-        <small>
-          {p?.trueSun ? "近似真太阳时" : "当地钟表时间"} · 子时从前一晚 23
-          点起。时辰分为独立娱乐评分，幸运时段另按五行搭配。
-        </small>
       </section>
     </>
   );

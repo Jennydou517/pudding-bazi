@@ -6,27 +6,27 @@
 .ritual button {
   flex: 1;
   min-height: 60px;
-  background: linear-gradient(120deg, #f5e9d1, #fffdf7);
-  border: 1px solid #e5cfaa;
+  background: linear-gradient(120deg, light-dark(#f5e9d1,#34415b), light-dark(#fffdf7,#1c2b46));
+  border: 1px solid light-dark(#e5cfaa,#3c4e68);
   border-radius: 16px;
-  color: #735324;
+  color: light-dark(#735324,#efca91);
   font: 600 15px serif;
 }
 .ritual button + button {
-  background: linear-gradient(120deg, #213658, #344c6c);
-  border-color: #374d70;
+  background: linear-gradient(120deg, light-dark(#213658,#384f77), light-dark(#344c6c,#384f77));
+  border-color: light-dark(#374d70,#849cc6);
   color: #ffe3ac;
 }
 .paper {
   text-align: center;
-  background: linear-gradient(#fdf7e8, #fffdf8);
-  outline: 1px solid #e0cda6;
+  background: linear-gradient(light-dark(#fdf7e8,#1c2b46), light-dark(#fffdf8,#1c2b46));
+  outline: 1px solid light-dark(#e0cda6,#3c4e68);
   outline-offset: -7px;
   padding: 22px;
 }
 .paper h2,
 .tarotHeading {
-  color: #966830;
+  color: light-dark(#966830,#ffaea3);
   letter-spacing: 3px;
 }
 .lucky > div {
@@ -42,17 +42,17 @@
   border-radius: 13px;
 }
 .lucky button svg {
-  color: #a87f4d;
+  color: light-dark(#a87f4d,#efca91);
   margin-bottom: 4px;
 }
 .lucky button:nth-child(3n + 2) svg {
-  color: #5a8084;
+  color: light-dark(#5a8084,#94d9c3);
 }
 .lucky button:nth-child(3n) svg {
-  color: #b96e5f;
+  color: light-dark(#b96e5f,#ffaea3);
 }
 .lucky button[aria-pressed="true"] {
-  background: #f7efde;
+  background: light-dark(#f7efde,#34415b);
 }
 .lucky p,
 .hours p {
@@ -72,14 +72,14 @@
 }
 .timebars i {
   width: 55%;
-  background: #bdccda;
+  background: light-dark(#bdccda,#435578);
   border-radius: 9px;
 }
 .timebars button[aria-pressed="true"] i {
   background: #bb8a44;
 }
 .timebars button[aria-pressed="true"] {
-  color: #996326;
+  color: light-dark(#996326,#ffaea3);
   font-weight: bold;
 }
 .ahead button {
@@ -88,13 +88,13 @@
   padding: 13px 0;
   gap: 14px;
   font-size: 14px;
-  border-bottom: 1px solid #eee6d9;
+  border-bottom: 1px solid light-dark(#eee6d9,#3c4e68);
 }
 .ahead button:last-child {
   border: 0;
 }
 .ahead button span:first-child {
-  color: #95682c;
+  color: light-dark(#95682c,#efca91);
   text-align: center;
 }
 .ahead button span + span {
@@ -115,10 +115,10 @@
   margin: auto;
 }
 .back {
-  background: radial-gradient(ellipse, #384e71, #162846);
+  background: radial-gradient(ellipse, light-dark(#384e71,#384f77), light-dark(#162846,#384f77));
   box-shadow: 0 3px 8px #18233826;
-  border: 1px solid #e3c791;
-  outline: 1px solid #d2af72;
+  border: 1px solid light-dark(#e3c791,#3c4e68);
+  outline: 1px solid light-dark(#d2af72,#3c4e68);
   outline-offset: -5px;
   border-radius: 9px;
   color: #f4d18a;
@@ -160,8 +160,8 @@
   box-shadow: none;
 }
 .stack [aria-pressed="true"] {
-  color: #203451;
-  background: #efd7a7;
+  color: light-dark(#203451,#e6edff);
+  background: light-dark(#efd7a7,#435578);
   outline-color: #94682f;
 }
 .primary:disabled {
@@ -196,10 +196,10 @@
 }
 .result article {
   padding: 11px 0;
-  border-top: 1px solid #eadfcd;
+  border-top: 1px solid light-dark(#eadfcd,#3c4e68);
 }
 .result article b {
-  color: #886234;
+  color: light-dark(#886234,#efca91);
 }
 .result article p {
   margin: 4px 0;
@@ -208,7 +208,7 @@
 .savedDraw summary {
   cursor: pointer;
   padding: 15px 0;
-  border-bottom: 1px solid #e4d7c3;
+  border-bottom: 1px solid light-dark(#e4d7c3,#3c4e68);
 }
 .savedDraw > .result {
   padding: 10px;
@@ -278,9 +278,9 @@
   width: 60px;
   height: 60px;
   font: 24px serif;
-  background: linear-gradient(135deg, #f5dfac, #b88741);
+  background: linear-gradient(135deg, light-dark(#f5dfac,#34415b), #b88741);
   border: 4px double #946837;
-  color: #704719;
+  color: light-dark(#704719,#efca91);
   box-shadow: 0 5px 10px #97661e26;
   animation: toss 0.45s;
 }
@@ -301,26 +301,26 @@
   width: 55%;
   max-width: 128px;
   height: 9px;
-  background: #223756;
+  background: light-dark(#223756,#384f77);
 }
 .yaoline .empty {
-  background: #eee6d6;
+  background: light-dark(#eee6d6,#34415b);
 }
 .yaoline .yin {
   background: linear-gradient(
     to right,
-    #223756 44%,
+    light-dark(#223756,#384f77) 44%,
     transparent 44% 56%,
-    #223756 56%
+    light-dark(#223756,#384f77) 56%
   );
 }
 .yaoline span {
-  color: #a66d25;
+  color: light-dark(#a66d25,#ffaea3);
   width: 14px;
 }
 .gua .shake {
   width: 100%;
-  background: #213452;
+  background: light-dark(#213452,#384f77);
   color: #ffedc8;
   padding: 14px;
   border-radius: 14px;
@@ -338,7 +338,7 @@
   margin: 14px 0;
   padding: 12px;
   border-radius: 14px;
-  background: #f8f3e9;
+  background: light-dark(#f8f3e9,#263855);
   overflow-wrap: anywhere;
 }
 .ask select,
@@ -346,10 +346,10 @@
   display: block;
   width: 100%;
   font-size: 16px;
-  color: #223756;
-  background: #fffdf9;
+  color: light-dark(#223756,#e6edff);
+  background: light-dark(#fffdf9,#1c2b46);
   margin-bottom: 6px;
-  border: 1px solid #e4d6bc;
+  border: 1px solid light-dark(#e4d6bc,#3c4e68);
   padding: 9px;
   border-radius: 10px;
 }
@@ -362,7 +362,7 @@
   margin: 6px 0;
 }
 .explain b {
-  color: #926420;
+  color: light-dark(#926420,#ffaea3);
 }
 .privateAI {
   margin: 16px 0;
@@ -379,19 +379,44 @@
   width: 100%;
   padding: 10px;
   border-radius: 12px;
-  border: 1px solid #dfcfb6;
-  background: #fffdf9;
+  border: 1px solid light-dark(#dfcfb6,#3c4e68);
+  background: light-dark(#fffdf9,#1c2b46);
   font-size: 16px;
   margin: 10px 0;
 }
 .privateAI button {
   width: 100%;
   border-radius: 12px;
-  background: #203656;
+  background: light-dark(#203656,#384f77);
   color: #ffefcf;
   padding: 11px;
   margin-top: 10px;
 }
 .privateAI button:disabled {
   opacity: 0.6;
+}
+.steps {
+  display: flex;
+  gap: 5px;
+  margin: 18px auto;
+  font-size: 12px;
+  color: light-dark(#746752,#efca91);
+}
+.steps span {
+  flex: 1;
+  padding-top: 5px;
+  border-top: 3px solid light-dark(#eee6d8,#3c4e68);
+}
+.steps .done {
+  border-color: #b48a50;
+}
+.steps [aria-current] {
+  color: light-dark(#213552,#e6edff);
+  border-color: light-dark(#213552,#849cc6);
+  font-weight: bold;
+}
+.restartCast {
+  margin: 7px auto;
+  color: light-dark(#816135,#efca91);
+  font-size: 14px;
 }

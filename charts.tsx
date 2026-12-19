@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { chart, god, type Profile } from "./engine";
-import { DateTime as D } from "luxon";
-import { astro } from "iztro";
+
 import {
   Body,
   GeoVector,
@@ -173,49 +172,8 @@ function western(p: Profile, t: Date, target: Date) {
 function renderChart(p: Profile, date: string, mode: number) {
   const c = chart(p),
     h = c.localClock.hour;
-  if (mode === 1) {
-    if (p.sex === "未指定") return <p>请先编辑档案，选择排盘性别。</p>;
-    const z = astro.bySolar(
-      c.clock.slice(0, 10),
-      Math.floor((h + 1) / 2),
-      p.sex === "男" ? "男" : "女",
-      true,
-      "zh-CN",
-    );
-    return (
-      <>
-        <p>
-          {z.fiveElementsClass} · 命主 {z.soul} · 身主 {z.body}
-        </p>
-        <small>
-          按档案用时排盘，采用 iztro 默认晚子时规则，闰月分上下半月。
-        </small>
-        <div className="palaces">
-          {z.palaces.map((v) => (
-            <article key={v.name}>
-              <b>
-                {v.name}宫{v.isBodyPalace ? " · 身" : ""}
-              </b>{" "}
-              {v.heavenlyStem}
-              {v.earthlyBranch}
-              <p>
-                {v.majorStars
-                  .map((s) => s.name + (s.brightness || "") + (s.mutagen || ""))
-                  .join("、") || "无主星"}
-              </p>
-              <small>
-                {[...v.minorStars, ...v.adjectiveStars]
-                  .map((s) => s.name + (s.mutagen || ""))
-                  .join("、")}
-              </small>
-            </article>
-          ))}
-        </div>
-      </>
-    );
-  }
   const flow = chart({ ...p, date, time: "12:00" });
-  if (mode === 2)
+  if (mode === 1)
     return western(p, c.instant.toJSDate(), flow.instant.toJSDate());
   const pillars = flow.cols.slice(0, 3);
   return (
@@ -236,45 +194,6 @@ function renderChart(p: Profile, date: string, mode: number) {
           </small>
         </article>
       ))}
-      <h3>大运</h3>
-      {p.sex === "未指定" ? (
-        <p>请先选择排盘性别以确定顺逆。</p>
-      ) : (
-        luck(p, c, date)
-      )}
-    </>
-  );
-}
-function luck(p: Profile, c: ReturnType<typeof chart>, date: string) {
-  const yun = c.terms.getYun(p.sex === "男" ? 1 : 0, 2);
-  const first = yun.getStartSolar().toYmdHms();
-  return (
-    <>
-      <small>
-        {yun.isForward() ? "顺行" : "逆行"} · 节气起运法二 · 东八区 {first}{" "}
-        起运。金色标出所选日期正午所在大运。
-      </small>
-      {yun
-        .getDaYun(13)
-        .slice(1)
-        .map((v, i) => {
-          const start = D.fromSQL(first, { zone: "UTC+8" }).plus({
-              years: 10 * i,
-            }),
-            t = D.fromISO(date + "T12:00", { zone: p.zone }),
-            s = v.getGanZhi();
-          return (
-            <article
-              key={i}
-              className={
-                t >= start && t < start.plus({ years: 10 }) ? "current" : ""
-              }
-            >
-              {start.toISODate()} 起　<b>{s}</b>　{god(c.day, s[0])} ·{" "}
-              {v.getXunKong()}空
-            </article>
-          );
-        })}
     </>
   );
 }
@@ -291,7 +210,7 @@ export function Charts({ p, today }: { p: Profile; today: string }) {
   return (
     <section className="charts">
       <div className="row">
-        {["大运流盘", "紫微斗数", "西方星盘"].map((s, i) => (
+        {["八字流盘", "西方星盘"].map((s, i) => (
           <button
             className={mode === i ? "active" : ""}
             key={i}
@@ -301,7 +220,7 @@ export function Charts({ p, today }: { p: Profile; today: string }) {
           </button>
         ))}
       </div>
-      {mode !== 1 && (
+      {
         <label>
           查看日期
           <input
@@ -314,7 +233,7 @@ export function Charts({ p, today }: { p: Profile; today: string }) {
             }}
           />
         </label>
-      )}
+      }
       {view}
     </section>
   );
