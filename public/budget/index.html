@@ -8,7 +8,7 @@
 <section><h2>🎯 月度预算</h2><label><input type="checkbox" id="omit"> 所有月份的月度及分类预算不含旅行（收支照常统计）</label><form id="budgetForm" class="row"><input id="budget" type="number" min="0" max="100000000" step="0.01" placeholder="输入本月预算（元）" aria-label="月度预算" required><button>保存</button></form><div class="bar"><i id="budgetBar"></i></div><div id="budgetText" class="muted"></div></section>
 <section><h2>✈️ 旅行预算</h2><form id="tripForm"><div class="grid field"><input id="tripName" maxlength="50" required placeholder="旅行名称，如厦门圣诞旅行" aria-label="旅行名称"><input id="tripBudget" type="number" min="0" max="100000000" step="0.01" required placeholder="预算（元）" aria-label="旅行预算"></div><button class="primary" id="tripSave">新建旅行账本</button><button type="button" id="tripCancel" hidden>取消编辑</button></form><div id="trips"></div><p class="notice">旅行账本跨月份统计，消费也计入对应月份，不重复记账。</p></section><section><h2 id="formTitle">✏️ 记一笔</h2><form id="entry"><div class="grid"><div class="field"><label for="kind">类型</label><select id="kind"><option value="expense">支出</option><option value="income">收入</option></select></div><div class="field"><label for="amount">金额（元）</label><input id="amount" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required placeholder="0.00"></div><div class="field"><label for="category">分类</label><div id="chips" class="chips"></div><select hidden id="category"></select></div><div class="field"><label for="date">日期</label><input id="date" type="date" required></div></div><div class="field"><label for="entryTrip">所属账本</label><select id="entryTrip"><option value="">日常账本</option></select></div><div class="field"><label for="note">备注</label><input id="note" maxlength="120" placeholder="例如：奶茶、旅行、考研资料"></div><button class="primary" id="save">保存账单</button><button type="button" id="cancel" hidden style="margin-top:8px;width:100%">取消编辑</button></form></section>
 <section><h2>📊 支出比例</h2><select id="scope" class="scope" aria-label="统计和账单范围"><option value="">本月全部</option><option value="daily">本月日常（不含旅行）</option></select><div id="chart"></div></section><section><div class="row"><h2>账单明细</h2><select id="filter" aria-label="筛选账单" style="width:110px"><option value="all">全部</option><option value="expense">支出</option><option value="income">收入</option></select></div><div class="day-tools"><input type="date" id="dayFilter" aria-label="指定日期"><button type="button" id="todayFilter">今天</button><button type="button" id="clearDay">全部日期</button></div><div id="daySummary" class="day-summary" hidden></div><div id="list"></div></section>
-<section><h2>数据与备份</h2><button id="previous">撤销上次恢复</button><div class="toolbar"><button id="export">导出备份</button><button id="restore">恢复备份</button><input type="file" id="file" accept=".json,application/json" hidden></div><p class="notice">数据仅保存在当前浏览器，未加密，不会上传到 GitHub。清除浏览器数据可能导致丢失，建议定期备份。不同设备不会自动同步。</p></section><section id="recentBox"><div class="row"><h2>最近账单</h2><button id="allBills">查看全部</button></div><div id="recent"></div></section>
+<section><h2>数据与备份</h2><button id="previous">撤销上次恢复</button><div class="toolbar"><button id="export">导出备份</button><button id="restore">恢复备份</button><input type="file" id="file" accept=".json,application/json" hidden></div><p class="notice">数据仅保存在当前浏览器，未加密，不会上传到 GitHub。清除浏览器数据可能导致丢失，建议定期备份。不同设备不会自动同步。</p></section>
 <section id="calendarBox"><h2>记账日历</h2><p class="muted">每日收支 · 点日期看明细</p><div class="cal" id="calendar"></div></section>
 <section id="trendBox"><h2>近六个月支出 · 全部账本</h2><div id="trend"></div></section>
 <section id="limitsBox"><h2>分类预算</h2><form id="limits" class="row"><select id="which" aria-label="预算分类"></select><input id="limit" type="number" step=".01" min=".01" max="100000000" required placeholder="本月上限（元）"><button>保存上限</button></form><div id="caps"></div></section>
@@ -37,7 +37,7 @@ function tripOptions(){for(const id of ["scope","entryTrip"]){const s=$(id),old=
 function resetTrip(){pending=null;tripEditing=null;$("tripForm").reset();$("tripSave").textContent="新建旅行账本";$("tripCancel").hidden=true}
 function renderTrips(){const box=$("trips");box.replaceChildren();for(const t of state.trips){const used=totals(state.entries.filter(e=>e.tripId===t.id)).out,c=node("div",undefined,"trip-card"),r=node("div",undefined,"row"),view=node("button","查看账本"),edit=node("button","编辑预算");view.onclick=()=>{go("stats");$("filter").value="all";$("scope").value=t.id;$("dayFilter").value="";render();$("chart").scrollIntoView({behavior:"smooth"})};edit.onclick=()=>{pending=null;tripEditing=t.id;$("tripName").value=t.name;$("tripBudget").value=t.budget/100;$("tripSave").textContent="保存旅行预算";$("tripCancel").hidden=false};r.append(node("h3",t.name),view,edit);const bar=node("div",undefined,"bar"),i=node("i");i.style.width=(t.budget?Math.min(100,used/t.budget*100):0)+"%";bar.append(i);c.append(r,node("p","已花 "+money(used)+" / "+money(t.budget)),bar,node("small",(used>t.budget?"超出 ":"剩余 ")+money(Math.abs(t.budget-used))));box.append(c)}}
 function reset(){editing=null;$("entry").reset();$("date").value=today();categories();$("formTitle").textContent="✏️ 记一笔";$("save").textContent="保存账单";$("cancel").hidden=true}
-const pages={home:[0,7,8],stats:[9,4,5],plus:[3],books:[1,10,2,11],mine:[6]};
+const pages={home:[0,7],stats:[8,4,5],plus:[3],books:[1,9,2,10],mine:[6]};
 const sections=[...document.querySelectorAll('main>section')];
 let page='home',pending=null;
 function go(p){if(p!=="books"&&pending!==null)resetTrip();
@@ -54,7 +54,7 @@ for(const p in pages)$(p).onclick=()=>{
 function detail(day='',trip=''){
  $('dayFilter').value=day;$('scope').value=trip;$('filter').value='all';render();go('stats');sections[5].scrollIntoView()
 }
-$('allBills').onclick=()=>detail();
+
 function btn(label,fn){const b=node('button',label);b.type='button';b.onclick=fn;return b}
 function assign(id,tripId){
  const entries=state.entries.map(e=>e.id===id?{...e,tripId}:e);
@@ -84,13 +84,6 @@ function dashboard(m,es,b){
  const now=today(),cur=now.slice(0,7),[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate(),left=days-(m===cur?Number(now.slice(-2))-1:0);
  $('omit').checked=!!state.omit;
  $('daily').textContent=!b?'点这里设置月度预算 ›':(used>b?'超出 ':'预算剩余 ')+money(Math.abs(b-used))+(m<cur?' · 已结束':' · '+left+' 天，每天可用 '+money(Math.max(0,Math.floor((b-used)/left))))+(state.omit?'（不含旅行）':'');
- const recent=$('recent');recent.replaceChildren();
- for(const e of [...es].reverse().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4)){
- const row=node('div',undefined,'line'),h=node('div',undefined,'row');
- h.append(node('strong',e.category),node('strong',(e.kind==='income'?'+':'−')+money(e.cents),e.kind));
- row.append(h,node('small',[e.date.slice(5),state.trips.find(t=>t.id===e.tripId)?.name,e.note].filter(Boolean).join(' · ')),linkButton(e));recent.append(row)
- }
- if(!es.length)recent.append(btn('还没有账单，记第一笔',()=>$('plus').click()));
  const cal=$('calendar');cal.replaceChildren(...[...'一二三四五六日'].map(x=>node('small',x)));
  for(let i=1;i<=days;i++){
  const date=m+'-'+String(i).padStart(2,'0'),t=totals(es.filter(e=>e.date===date)),d=btn(i,()=>detail(date));
